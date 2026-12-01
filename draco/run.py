@@ -1,6 +1,6 @@
 import logging
 from dataclasses import dataclass
-from typing import Any, Generator, Iterable, Sequence, cast
+from typing import Any, Generator, Iterable, Sequence
 
 # Clingo Python API is documented at https://potassco.org/clingo/python-api/current/
 import clingo
@@ -84,7 +84,7 @@ def run_clingo(
             cost = 0
             config.solve.models = str(models)
 
-            solve_handle = cast(clingo.solving.SolveHandle, ctl.solve(yield_=True))
+            solve_handle = ctl.solve(yield_=True)
             with solve_handle as handle:
                 for model in handle:
                     if model.optimality_proven:
@@ -110,7 +110,7 @@ def run_clingo(
 
         ctl.ground([("base", [])])
 
-        solve_handle = cast(clingo.solving.SolveHandle, ctl.solve(yield_=True))
+        solve_handle = ctl.solve(yield_=True)
         with solve_handle as handle:
             for model in handle:
                 answer_set = model.symbols(shown=True)

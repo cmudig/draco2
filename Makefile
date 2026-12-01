@@ -33,11 +33,11 @@ lint:
 .PHONY: typecheck
 typecheck:
 	@echo "==> ✅ Type checks"
-	@make mypy
+	@make ty
 
-.PHONY: mypy
-mypy:
-	@uv run --all-extras mypy --check-untyped-defs $(PACKAGE_ROOT)
+.PHONY: ty
+ty:
+	@uv run --all-extras ty check
 
 .PHONY: jupyterlite-nb-patch
 jupyterlite-nb-patch:
@@ -93,7 +93,6 @@ clean:
 	@rm -rf docs/.cache
 	@find . -type d -name '*.ipynb_checkpoints' -exec rm -r {} +
 	@find . -type d -name '*pytest_cache*' -exec rm -rf {} +
-	@find . -type d -name '.mypy_cache' -exec rm -rf {} +
 	@find . -type d -name '.ruff_cache' -exec rm -rf {} +
 	@find . -type d -name '__pycache__' -exec rm -rf {} +
 	@find . -type f -name "*.py[co]" -exec rm -rf {} +

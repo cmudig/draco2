@@ -63,9 +63,8 @@ docs = [
     "vega-datasets>=0.9.0",
 ]
 typecheck = [
-    "mypy>=1.13.0",
     "pandas-stubs>=2.2.3.241009",
-    "types-setuptools>=75.3.0.20241107",
+    "ty>=1.0.0",
     "types-tabulate>=0.9.0.20240106",
 ]
 lint = ["ruff==0.17.6"]
@@ -99,7 +98,5 @@ lint.ignore = ["E501", "W191"]
 src = ["draco"]
 fix = true
 
-[tool.mypy]
-files = "draco/**/*.py"
-strict = false
-ignore_missing_imports = true
+[tool.ty.src]
+include = ["draco"]
