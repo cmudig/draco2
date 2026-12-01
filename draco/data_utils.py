@@ -1,7 +1,7 @@
 import logging
 import math
 from multiprocessing import Manager, cpu_count
-from typing import Any, DefaultDict, Dict, Iterable, List, Tuple
+from typing import Any, DefaultDict, Dict, Iterable, List, MutableMapping, Tuple
 
 import numpy as np
 import pandas as pd
@@ -45,11 +45,10 @@ def run_in_parallel(
     )
 
     with Manager() as manager:
-        m: Any = manager  # fix for mypy
-        d = m.dict()  # shared dict for memoization
-        pool = m.Pool(processes=processes)
+        d = manager.dict()  # shared dict for memoization
+        pool = manager.Pool(processes=processes)
 
-        tuples: List[Tuple[Dict, Tuple[str, str], Any]] = []
+        tuples: List[Tuple[MutableMapping, Tuple[str, str], Any]] = []
         for s in df_split:
             # add some arguments
             tuples.append((d, fields, s))
