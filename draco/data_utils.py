@@ -74,7 +74,7 @@ def pair_partition_to_vec(
     """given a specs partition, convert them into feature vectors."""
     processed_specs, fields, partition_data = input_data
 
-    columns = get_nested_index()
+    columns = get_nested_index(fields)
     dfs = []
 
     for example in partition_data:
