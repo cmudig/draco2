@@ -5,7 +5,12 @@ from typing import DefaultDict
 import pandas as pd
 
 from draco import Draco
-from draco.data_utils import count_preferences_memoized, pairs_to_vec, run_in_parallel
+from draco.data_utils import (
+    count_preferences_memoized,
+    pair_partition_to_vec,
+    pairs_to_vec,
+    run_in_parallel,
+)
 
 draco: Draco = Draco()
 learn_data: dict[str, dict[str, str]] = {}
@@ -57,3 +62,20 @@ def test_pairs_to_vecs() -> None:
     assert set(data.negative.columns) == set(draco.soft_constraint_names), (
         "Feature names do not match."
     )
+
+
+def test_pair_partition_with_custom_fields() -> None:
+    pair = learn_data["saket_2018_0"]
+    renamed = {
+        "pair_id": pair["pair_id"],
+        "source": pair["source"],
+        "task": pair["task"],
+        "worse": pair["negative"],
+        "better": pair["positive"],
+    }
+    expected = pair_partition_to_vec(({}, ("negative", "positive"), [pair])).rename(
+        columns={"negative": "worse", "positive": "better"}, level=0
+    )
+    actual = pair_partition_to_vec(({}, ("worse", "better"), [renamed]))
+
+    pd.testing.assert_frame_equal(actual, expected)
