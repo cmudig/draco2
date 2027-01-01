@@ -95,6 +95,20 @@ def test_load_df():
     }
 
 
+@pytest.mark.parametrize(
+    "name,values",
+    [
+        ("count", ["a", "b", "a"]),
+        ("proportion", [1, 2, 1]),
+    ],
+)
+def test_field_name_can_match_value_counts_output(name, values):
+    reference = schema.schema_from_dataframe(pd.DataFrame({"other": values}))
+    reference["field"][0]["name"] = name
+
+    assert schema.schema_from_dataframe(pd.DataFrame({name: values})) == reference
+
+
 def test_load_unsupported_data():
     # We don't support nested fields
     df = pd.DataFrame([{"a": [1, 2, 3]}])

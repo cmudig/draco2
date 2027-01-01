@@ -1,4 +1,3 @@
-from math import e
 from pathlib import Path
 from typing import Callable, Literal, TypeAlias, TypedDict
 
@@ -97,10 +96,12 @@ def _construct_field_props(
     dtype = column.dtype
     data_type = parse_data_type(dtype)
     name = str(column.name)
-    unique = column.unique().len()
 
-    vc = column.value_counts(normalize=True, sort=False).get_column("proportion")
-    entropy = -(vc * np.log(vc) / np.log(e)).sum()
+    # Keep field names such as "count" and "proportion" out of the frequency table.
+    counts = column.alias("value").value_counts().get_column("count").to_numpy()
+    unique = len(counts)
+    proportions = counts / counts.sum()
+    entropy = -(proportions * np.log(proportions)).sum()
     entropy = round(entropy * 1000)
 
     if data_type == "number":
@@ -120,13 +121,12 @@ def _construct_field_props(
             skew=0 if field_is_constant else int(skew),
         )
     elif data_type == "string":
-        objcounts = column.value_counts()
         return StringFieldProps(
             name=name,
             type=data_type,
             unique=unique,
             entropy=entropy,
-            freq=int(objcounts.get_column("count").max()),
+            freq=int(counts.max()),
             min_length=int(column.str.len_chars().min()),
             max_length=int(column.str.len_chars().max()),
         )
